@@ -1,6 +1,10 @@
 import os
+from dotenv import load_dotenv
 import requests
 from flask import Flask, render_template, request
+
+# load .env file into the environment (development convenience)
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -14,6 +18,7 @@ def get_weather(city: str) -> dict:
     Returns a dict containing ``temp`` (Celsius) and ``icon`` code.
     Raises ``WeatherError`` on failure.
     """
+    # read key after dotenv has populated os.environ
     api_key = os.environ.get("OPENWEATHER_API_KEY")
     if not api_key:
         raise WeatherError("OPENWEATHER_API_KEY environment variable not set")
