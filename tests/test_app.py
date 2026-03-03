@@ -1,6 +1,9 @@
 import os
 import pytest
-from Weather import app as weather_app
+# import the application module directly since tests are run from the
+# project directory; the package name would be the current directory,
+# which causes import issues.
+import app as weather_app
 
 
 @pytest.fixture(autouse=True)
@@ -30,9 +33,25 @@ def test_post_no_city(client):
     assert b"Please enter a city name" in rv.data
 
 
+def test_post_with_units(client, monkeypatch):
+    # ensure the units argument is forwarded properly
+    captured = {}
+    def fake_get_weather(city, units="metric"):
+        captured['city'] = city
+        captured['units'] = units
+        return {'temp': 75, 'icon': '01d'}
+    monkeypatch.setattr(weather_app, "get_weather", fake_get_weather)
+
+    rv = client.post("/", data={"city": "Paris", "units": "imperial"})
+    assert rv.status_code == 200
+    assert b"Temperature" in rv.data
+    assert captured['city'] == "Paris"
+    assert captured['units'] == "imperial"
+
+
 def test_post_invalid_city(client, monkeypatch):
     # simulate API failure
-    def fake_get_weather(city):
+    def fake_get_weather(city, units="metric"):
         raise weather_app.WeatherError("not found")
     monkeypatch.setattr(weather_app, "get_weather", fake_get_weather)
     rv = client.post("/", data={"city": "Nowhere"})

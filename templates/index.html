@@ -14,6 +14,13 @@
 <form method="post">
     <label for="city">City:</label>
     <input type="text" id="city" name="city" required>
+
+    <fieldset>
+        <legend>Units</legend>
+        <label><input type="radio" name="units" value="metric" {% if units != 'imperial' %}checked{% endif %}> Celsius</label>
+        <label><input type="radio" name="units" value="imperial" {% if units == 'imperial' %}checked{% endif %}> Fahrenheit</label>
+    </fieldset>
+
     <button type="submit">Get Weather</button>
 </form>
 
@@ -24,7 +31,7 @@
 {% if weather %}
     <div class="result">
         <h2>Current weather in {{ city }}</h2>
-        <p>Temperature: {{ weather.temp }}°C</p>
+        <p>Temperature: {{ weather.temp }}°{{ 'F' if units == 'imperial' else 'C' }}</p>
         <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="icon">
     </div>
 {% endif %}
